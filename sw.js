@@ -10,7 +10,7 @@
  * - При обновлении CACHE_NAME старые версии кэша автоматически удаляются.
  */
 
-const CACHE_NAME = 'kairo-v47';
+const CACHE_NAME = 'kairo-v48';
 
 const PRECACHE_ASSETS = [
   './',

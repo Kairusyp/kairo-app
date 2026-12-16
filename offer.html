@@ -247,6 +247,46 @@
       background: rgba(122, 184, 255, 0.22);
     }
 
+    .requisites-box {
+      margin: 14px 0 8px;
+      padding: 15px 17px;
+      border-radius: 15px;
+      background: var(--glass-sub);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .req-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .req-label {
+      min-width: 145px;
+      color: var(--text-muted);
+      font-weight: 550;
+    }
+
+    .req-value {
+      color: var(--text-primary);
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .req-value a {
+      color: #9ecbff;
+      text-decoration: none;
+    }
+
+    .req-value a:hover {
+      text-decoration: underline;
+    }
+
     .doc-links {
       display: flex;
       flex-wrap: wrap;
@@ -388,15 +428,48 @@
         Исполнитель оперативно активирует доступ или оформит возврат средств через ЮKassa.
       </p>
 
+      <h2>6. Контакты и реквизиты Исполнителя</h2>
+      <p>
+        Все вопросы, связанные с исполнением настоящей Оферты, оплатой и работой Приложения, принимаются по указанным ниже контактам.
+      </p>
+
+      <div class="requisites-box">
+        <div class="req-row">
+          <span class="req-label">Исполнитель:</span>
+          <span class="req-value">Нагаев Сергей Вячеславович, плательщик НПД (самозанятый)</span>
+        </div>
+        <div class="req-row">
+          <span class="req-label">ИНН:</span>
+          <span class="req-value">740415033400</span>
+        </div>
+        <div class="req-row">
+          <span class="req-label">E-mail:</span>
+          <span class="req-value"><a href="mailto:kairo.sup@mail.ru">kairo.sup@mail.ru</a></span>
+        </div>
+        <div class="req-row">
+          <span class="req-label">Официальный сайт:</span>
+          <span class="req-value"><a href="https://kairusyp.github.io/kairo-site/" target="_blank" rel="noopener noreferrer">https://kairusyp.github.io/kairo-site/</a></span>
+        </div>
+        <div class="req-row">
+          <span class="req-label">Веб-приложение:</span>
+          <span class="req-value"><a href="https://kairusyp.github.io/kairo-app/" target="_blank" rel="noopener noreferrer">https://kairusyp.github.io/kairo-app/</a></span>
+        </div>
+        <div class="req-row">
+          <span class="req-label">Telegram-канал:</span>
+          <span class="req-value"><a href="https://t.me/kairo_planner" target="_blank" rel="noopener noreferrer">https://t.me/kairo_planner</a></span>
+        </div>
+      </div>
+
       <div class="callout">
         <strong>Контакты Исполнителя и службы поддержки:</strong><br />
-        <a class="contact-chip" href="mailto:sernagaew05@gmail.com">sernagaew05@gmail.com</a>
+        <a class="contact-chip" href="mailto:kairo.sup@mail.ru">kairo.sup@mail.ru</a>
         <a class="contact-chip" href="https://t.me/kairo_planner" target="_blank" rel="noopener noreferrer">Telegram: @kairo_planner</a>
       </div>
 
       <div class="doc-links">
         <a href="./support.html">Служба поддержки Kairo</a>
         <a href="./privacy.html">Политика конфиденциальности</a>
+        <a href="https://kairusyp.github.io/kairo-site/" target="_blank" rel="noopener noreferrer">Официальный сайт</a>
       </div>
 
       <div class="footer-note">

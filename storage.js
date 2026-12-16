@@ -1547,7 +1547,7 @@
     }
   }
 
-  const DEFAULT_YOOKASSA_RETURN_URL = 'https://kairo-app.kairo-sup.workers.dev/';
+  const DEFAULT_YOOKASSA_RETURN_URL = 'https://kairusyp.github.io/kairo-app/';
 
   function resolveYooKassaReturnUrl(returnUrl) {
     const raw = typeof returnUrl === 'string' && returnUrl.trim()
@@ -1556,7 +1556,7 @@
     if (!/^https:\/\//i.test(raw)) {
       return DEFAULT_YOOKASSA_RETURN_URL;
     }
-    if (/^https:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|(?:[^/?#]+\.)?local|(?:[^/?#]+\.)?netlify\.app)(:\d+)?(\/|$|\?|#)/i.test(raw)) {
+    if (/^https:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|(?:[^/?#]+\.)?local|(?:[^/?#]+\.)?netlify\.app|(?:[^/?#]+\.)?workers\.dev)(:\d+)?(\/|$|\?|#)/i.test(raw)) {
       return DEFAULT_YOOKASSA_RETURN_URL;
     }
     return raw;
