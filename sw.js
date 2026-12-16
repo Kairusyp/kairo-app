@@ -10,7 +10,7 @@
  * - При обновлении CACHE_NAME старые версии кэша автоматически удаляются.
  */
 
-const CACHE_NAME = 'kairo-v45';
+const CACHE_NAME = 'kairo-v47';
 
 const PRECACHE_ASSETS = [
   './',
@@ -19,6 +19,12 @@ const PRECACHE_ASSETS = [
   './storage.js',
   './app.js',
   './manifest.json',
+  './privacy.html',
+  './offer.html',
+  './support.html',
+  './favicon.ico',
+  './favicon-32x32.png',
+  './apple-touch-icon.png',
   './favicon.svg',
   './icon-192.png',
   './icon-512.png'

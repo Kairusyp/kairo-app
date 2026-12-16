@@ -16385,3 +16385,71 @@ html[data-theme="sunset_amber"] {
 .toast-action-btn:active {
   transform: scale(0.96);
 }
+
+.pro-payment-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.pro-check-status-btn {
+  width: 100%;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.pro-check-status-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(164, 214, 255, 0.34);
+}
+
+.pro-check-status-btn.is-checking {
+  opacity: 0.78;
+  cursor: wait;
+}
+
+.pro-check-status-btn.is-checking svg {
+  animation: kairoSpinRotate 0.9s linear infinite;
+}
+
+@keyframes kairoSpinRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pro-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 2px 4px;
+}
+
+.pro-legal-link {
+  color: rgba(183, 217, 255, 0.86);
+  text-decoration: none;
+  transition: color 150ms ease, opacity 150ms ease;
+}
+
+.pro-legal-link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.pro-legal-dot {
+  opacity: 0.45;
+}

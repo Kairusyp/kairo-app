@@ -1922,16 +1922,10 @@
     proModalSubtitle: document.getElementById('proModalSubtitle'),
     proPlansGrid: document.getElementById('proPlansGrid'),
     proPlanTrialCard: document.getElementById('proPlanTrialCard'),
+    proCheckStatusBtn: document.getElementById('proCheckStatusBtn'),
     proPromoInput: document.getElementById('proPromoInput'),
     proPromoApplyBtn: document.getElementById('proPromoApplyBtn'),
     proPromoFeedback: document.getElementById('proPromoFeedback'),
-    purchaseModalBackdrop: document.getElementById('purchaseModalBackdrop'),
-    purchaseModalClose: document.getElementById('purchaseModalClose'),
-    purchaseProductTitle: document.getElementById('purchaseProductTitle'),
-    purchaseProductPrice: document.getElementById('purchaseProductPrice'),
-    purchaseProductDesc: document.getElementById('purchaseProductDesc'),
-    purchaseStubConfirmBtn: document.getElementById('purchaseStubConfirmBtn'),
-    purchaseModalCancelBtn: document.getElementById('purchaseModalCancelBtn'),
     rewardedAdModalBackdrop: document.getElementById('rewardedAdModalBackdrop'),
     rewardedAdTitle: document.getElementById('rewardedAdTitle'),
     rewardedAdSubtitle: document.getElementById('rewardedAdSubtitle'),
@@ -5002,7 +4996,13 @@
       });
       const favEl = dom.appFaviconLink || document.getElementById('appFaviconLink');
       if (favEl) {
-        favEl.setAttribute('href', 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buildAppIconSvg(resolved, 'fav')));
+        if (resolved === 'classic') {
+          favEl.setAttribute('type', 'image/png');
+          favEl.setAttribute('href', './favicon-32x32.png');
+        } else {
+          favEl.setAttribute('type', 'image/svg+xml');
+          favEl.setAttribute('href', 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buildAppIconSvg(resolved, 'fav')));
+        }
       }
     }
 
@@ -5685,18 +5685,12 @@
     hideModalBackdrop(dom.proModalBackdrop);
   }
 
-  function closePurchaseModal() {
-    state.monetization.pendingPurchaseId = null;
-    hideModalBackdrop(dom.purchaseModalBackdrop);
-  }
-
   function completePurchaseGrant(productId) {
     const res = Storage.grantPurchaseProduct(productId);
     if (!res || !res.ok) {
       showToast((res && res.error) || 'Не удалось завершить покупку');
       return;
     }
-    closePurchaseModal();
     closeProModal();
     clearProPreview(true);
     playPurchaseChime();
@@ -5713,9 +5707,13 @@
 
   function savePendingPaymentMarker(plan) {
     try {
+      const prefs = Storage.getPrefs ? Storage.getPrefs() : {};
       window.localStorage.setItem(PENDING_PAYMENT_KEY, JSON.stringify({
         plan: String(plan || ''),
-        ts: Date.now()
+        ts: Date.now(),
+        hadPro: isProUnlocked(),
+        prevUntil: prefs.pro_until || null,
+        prevPlan: prefs.pro_plan || null
       }));
     } catch (err) {}
   }
@@ -5745,7 +5743,6 @@
 
   function notifySubscriptionActivatedUI() {
     clearPendingPaymentMarker();
-    closePurchaseModal();
     closeProModal();
     clearProPreview(true);
     playPurchaseChime();
@@ -5768,10 +5765,20 @@
     if (typeof Storage.refreshUserSubscription !== 'function') return;
 
     const runCheck = function () {
-      if (!readPendingPaymentMarker()) return;
+      const marker = readPendingPaymentMarker();
+      if (!marker) return;
       if (!Storage.isSignedIn || !Storage.isSignedIn()) return;
       Storage.refreshUserSubscription().then(function (res) {
-        if (res && res.active && readPendingPaymentMarker()) {
+        if (!res || !res.active || !readPendingPaymentMarker()) return;
+        const prefs = Storage.getPrefs();
+        const upgraded = Boolean(
+          res.justActivated ||
+          res.changed ||
+          !marker.hadPro ||
+          prefs.pro_until !== (marker.prevUntil || null) ||
+          prefs.pro_plan !== (marker.prevPlan || null)
+        );
+        if (upgraded) {
           notifySubscriptionActivatedUI();
         }
       });
@@ -5780,6 +5787,82 @@
     runCheck();
     pendingPaymentRetryTimers.push(setTimeout(runCheck, 2500));
     pendingPaymentRetryTimers.push(setTimeout(runCheck, 6000));
+    pendingPaymentRetryTimers.push(setTimeout(runCheck, 12000));
+  }
+
+  async function handleManualSubscriptionCheck() {
+    if (!Storage.isSignedIn || !Storage.isSignedIn()) {
+      closeProModal();
+      openSettingsModal('profile');
+      showToast('Войдите в аккаунт, чтобы проверить статус подписки', { durationMs: 4200 });
+      if (dom.authEmailInput) {
+        setTimeout(function () {
+          try { dom.authEmailInput.focus(); } catch (e) {}
+        }, 120);
+      }
+      return;
+    }
+
+    const btn = dom.proCheckStatusBtn;
+    const labelEl = btn ? btn.querySelector('.pro-check-status-label') : null;
+    const prevLabel = labelEl ? labelEl.textContent : '';
+    if (btn) {
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.classList.add('is-checking');
+      if (labelEl) labelEl.textContent = 'Проверяем статус…';
+    }
+
+    try {
+      if (typeof Storage.refreshUserSubscription !== 'function') {
+        showToast('Проверка подписки временно недоступна');
+        return;
+      }
+      const marker = readPendingPaymentMarker();
+      const res = await Storage.refreshUserSubscription();
+
+      renderMonetizationUI();
+      renderProfileUI(Storage.getFocusData(), Storage.getSyncState());
+      if (state.activeSection === 'focus') renderFocusSection();
+      if (state.activeSection === 'stats') renderFocusStatistics(Storage.getFocusData());
+      if (dom.proModalSubtitle && isProUnlocked()) {
+        const curPrefs = Storage.getPrefs();
+        const untilLabel = curPrefs.pro_until ? ('до ' + formatShortRuDate(curPrefs.pro_until)) : 'навсегда';
+        dom.proModalSubtitle.textContent = 'Ваша подписка Kairo Pro активна (' + untilLabel + '). Вы можете продлить или перейти на тариф Навсегда';
+      }
+
+      if (!res || !res.ok) {
+        showToast((res && res.error) || 'Не удалось обновить статус. Проверьте интернет', { durationMs: 4200 });
+        return;
+      }
+
+      if (res.active) {
+        const curPrefs = Storage.getPrefs();
+        const upgraded = Boolean(
+          res.justActivated ||
+          res.changed ||
+          (marker && (!marker.hadPro || curPrefs.pro_until !== (marker.prevUntil || null) || curPrefs.pro_plan !== (marker.prevPlan || null)))
+        );
+        if (upgraded) {
+          notifySubscriptionActivatedUI();
+        } else {
+          const untilText = curPrefs.pro_until ? ('до ' + formatShortRuDate(curPrefs.pro_until)) : 'навсегда';
+          showToast('Статус обновлён: Kairo Pro активен (' + untilText + ') ✦', { durationMs: 3600 });
+        }
+        return;
+      }
+
+      showToast(
+        'Оплата пока не подтверждена. Если вы только что оплатили, подождите 5–10 секунд и нажмите ещё раз',
+        { durationMs: 4800 }
+      );
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.classList.remove('is-checking');
+        if (labelEl && prevLabel) labelEl.textContent = prevLabel;
+      }
+    }
   }
 
   function setPlanCardsCheckoutLoading(activeProductId) {
@@ -13957,7 +14040,6 @@
         (dom.proModalBackdrop && !dom.proModalBackdrop.hidden) ||
         (dom.candleShopModalBackdrop && !dom.candleShopModalBackdrop.hidden) ||
         (dom.sparksShopModalBackdrop && !dom.sparksShopModalBackdrop.hidden) ||
-        (dom.purchaseModalBackdrop && !dom.purchaseModalBackdrop.hidden) ||
         (dom.rewardedAdModalBackdrop && !dom.rewardedAdModalBackdrop.hidden) ||
         !dom.rescheduleModalBackdrop.hidden ||
         !dom.glassDatePickerBackdrop.hidden ||
@@ -15432,6 +15514,20 @@
         }
       });
     }
+    document.querySelectorAll('.pro-legal-link, a[data-external-link="true"]').forEach(function (linkEl) {
+      linkEl.addEventListener('click', function (ev) {
+        const url = linkEl.getAttribute('href');
+        if (!url) return;
+        const isNativeOrDesktop = Boolean(
+          (window.kairoDesktop && typeof window.kairoDesktop.openExternal === 'function') ||
+          (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
+        );
+        if (isNativeOrDesktop) {
+          ev.preventDefault();
+          openExternalUrl(url);
+        }
+      });
+    });
     const proComingSoonBtn = document.getElementById('proComingSoonBtn');
     if (proComingSoonBtn) {
       proComingSoonBtn.addEventListener('click', function () {
@@ -16175,6 +16271,9 @@
         if (pid) handlePurchase(pid);
       });
     });
+    if (dom.proCheckStatusBtn) {
+      dom.proCheckStatusBtn.addEventListener('click', handleManualSubscriptionCheck);
+    }
     if (dom.proPromoApplyBtn) {
       dom.proPromoApplyBtn.addEventListener('click', handlePromoRedeem);
     }
@@ -16183,24 +16282,6 @@
         if (ev.key === 'Enter') {
           ev.preventDefault();
           handlePromoRedeem();
-        }
-      });
-    }
-    if (dom.purchaseModalClose) {
-      dom.purchaseModalClose.addEventListener('click', closePurchaseModal);
-    }
-    if (dom.purchaseModalCancelBtn) {
-      dom.purchaseModalCancelBtn.addEventListener('click', closePurchaseModal);
-    }
-    if (dom.purchaseModalBackdrop) {
-      dom.purchaseModalBackdrop.addEventListener('click', function (ev) {
-        if (ev.target === dom.purchaseModalBackdrop) closePurchaseModal();
-      });
-    }
-    if (dom.purchaseStubConfirmBtn) {
-      dom.purchaseStubConfirmBtn.addEventListener('click', function () {
-        if (state.monetization.pendingPurchaseId) {
-          completePurchaseGrant(state.monetization.pendingPurchaseId);
         }
       });
     }
@@ -16713,8 +16794,6 @@
       if (ev.key !== 'Escape') return;
       if (dom.rewardedAdModalBackdrop && !dom.rewardedAdModalBackdrop.hidden) {
         closeRewardedAdModal();
-      } else if (dom.purchaseModalBackdrop && !dom.purchaseModalBackdrop.hidden) {
-        closePurchaseModal();
       } else if (dom.proModalBackdrop && !dom.proModalBackdrop.hidden) {
         closeProModal();
       } else if (dom.sparksShopModalBackdrop && !dom.sparksShopModalBackdrop.hidden) {

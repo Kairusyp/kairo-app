@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14171c" />
+  <title>Публичная оферта — Kairo</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <style>
+    :root {
+      --bg-base: #131519;
+      --glass-bg: rgba(255, 255, 255, 0.062);
+      --glass-sub: rgba(255, 255, 255, 0.045);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --glass-highlight: rgba(255, 255, 255, 0.16);
+      --text-primary: rgba(247, 249, 252, 0.95);
+      --text-secondary: rgba(215, 221, 232, 0.78);
+      --text-muted: rgba(185, 194, 209, 0.56);
+      --accent-blue: #7ab8ff;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 18% 12%, #242830 0%, #171a20 45%, #111317 100%);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      color-scheme: dark;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.48;
+    }
+
+    .ambient-orb-1 {
+      width: 480px;
+      height: 480px;
+      top: -150px;
+      left: -80px;
+      background: radial-gradient(circle, rgba(205, 218, 238, 0.22) 0%, transparent 70%);
+    }
+
+    .ambient-orb-2 {
+      width: 540px;
+      height: 540px;
+      bottom: -220px;
+      right: -120px;
+      background: radial-gradient(circle, rgba(145, 166, 198, 0.2) 0%, transparent 72%);
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: calc(28px + env(safe-area-inset-top)) 16px calc(44px + env(safe-area-inset-bottom));
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 650;
+      font-size: 16px;
+      letter-spacing: -0.015em;
+    }
+
+    .brand img {
+      width: 32px;
+      height: 32px;
+      display: block;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 550;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.075);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: background 180ms ease, border-color 180ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .back-link:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .back-link:active {
+      transform: scale(0.95);
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(135%);
+      -webkit-backdrop-filter: blur(26px) saturate(135%);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.36), inset 0 1px 0 var(--glass-highlight);
+      padding: 30px 28px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+    }
+
+    .updated-date {
+      margin: 0 0 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    h2 {
+      margin: 26px 0 10px;
+      font-size: 17px;
+      font-weight: 650;
+      color: #ffffff;
+      letter-spacing: -0.015em;
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: var(--text-secondary);
+    }
+
+    ul {
+      margin: 0 0 14px;
+      padding-left: 20px;
+      color: var(--text-secondary);
+    }
+
+    li {
+      margin-bottom: 7px;
+    }
+
+    li strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .tariffs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0 16px;
+    }
+
+    .tariff-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--glass-sub);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+
+    .tariff-title {
+      display: block;
+      font-size: 14px;
+      font-weight: 650;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .tariff-price {
+      display: block;
+      font-size: 20px;
+      font-weight: 750;
+      color: #b7d9ff;
+      margin-bottom: 4px;
+    }
+
+    .tariff-desc {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .callout {
+      margin: 16px 0 8px;
+      padding: 15px 17px;
+      border-radius: 15px;
+      background: var(--glass-sub);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: var(--text-secondary);
+    }
+
+    .contact-chip {
+      display: inline-block;
+      margin: 6px 8px 0 0;
+      padding: 5px 11px;
+      border-radius: 9px;
+      background: rgba(122, 184, 255, 0.14);
+      border: 1px solid rgba(122, 184, 255, 0.32);
+      color: #b7d9ff;
+      font-weight: 600;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .contact-chip:hover {
+      background: rgba(122, 184, 255, 0.22);
+    }
+
+    .doc-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+      font-size: 13.5px;
+    }
+
+    .doc-links a {
+      color: #9ecbff;
+      text-decoration: none;
+    }
+
+    .doc-links a:hover {
+      text-decoration: underline;
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 640px) {
+      .glass-card {
+        padding: 22px 18px;
+        border-radius: 18px;
+      }
+
+      h1 {
+        font-size: 22px;
+      }
+
+      .tariffs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+  </div>
+
+  <main class="page-wrap">
+    <div class="top-bar">
+      <a href="./index.html" class="brand">
+        <img src="./favicon.svg" alt="" width="32" height="32" />
+        <span>Kairo</span>
+      </a>
+      <a href="./index.html" class="back-link">← Вернуться в приложение</a>
+    </div>
+
+    <article class="glass-card">
+      <h1>Публичная оферта</h1>
+      <p class="updated-date">Доступ к расширенным функциям «Kairo Pro» · Редакция от 16 декабря 2026 г.</p>
+
+      <p>
+        Настоящий документ является официальным предложением (публичной офертой) разработчика приложения
+        <strong>«Kairo — задачи, календарь»</strong> (далее — «Исполнитель») физическому лицу (далее — «Пользователь»)
+        заключить договор возмездного оказания услуг по предоставлению доступа к дополнительным цифровым функциям
+        <strong>Kairo Pro</strong> на веб-сайте и в клиентских приложениях для Windows и Android.
+      </p>
+
+      <h2>1. Статус Исполнителя</h2>
+      <p>
+        Исполнитель является физическим лицом — плательщиком налога на профессиональный доход (самозанятым)
+        в соответствии с Федеральным законом от 27.11.2018 № 422-ФЗ.
+      </p>
+
+      <h2>2. Предмет оферты и функционал Kairo Pro</h2>
+      <p>
+        Оплачивая выбранный тариф, Пользователь получает доступ к расширенным возможностям учётной записи Kairo Pro
+        в рамках своего аккаунта на всех поддерживаемых платформах (Web, Windows, Android):
+      </p>
+      <ul>
+        <li>живые темы оформления, анимированные фоны, стили карточек и тематические Pro-иконки;</li>
+        <li>эксклюзивная коллекция Pro-свечей фокуса и дополнительные настройки кастомизации;</li>
+        <li>расширенная статистика фокуса за 30 дней и год, карта активности и аналитика по задачам;</li>
+        <li>дополнительные привилегии тарифа «Навсегда (Lifetime)», включая статус «Меценат ✦».</li>
+      </ul>
+
+      <h2>3. Тарифы и стоимость</h2>
+      <div class="tariffs-grid">
+        <div class="tariff-box">
+          <span class="tariff-title">Месяц</span>
+          <span class="tariff-price">149 ₽</span>
+          <span class="tariff-desc">Полный доступ Kairo Pro на 30 дней. Разовая оплата без автосписаний.</span>
+        </div>
+        <div class="tariff-box">
+          <span class="tariff-title">Год</span>
+          <span class="tariff-price">990 ₽</span>
+          <span class="tariff-desc">Полный доступ Kairo Pro на 365 дней. Разовая оплата без автосписаний.</span>
+        </div>
+        <div class="tariff-box">
+          <span class="tariff-title">Навсегда (Lifetime)</span>
+          <span class="tariff-price">1 490 ₽</span>
+          <span class="tariff-desc">Бессрочный доступ Kairo Pro + статус «Меценат ✦» и золотая свеча.</span>
+        </div>
+      </div>
+
+      <h2>4. Порядок оплаты и активации</h2>
+      <ul>
+        <li>
+          <strong>Аккаунт:</strong> доступ Kairo Pro привязывается к учётной записи (email) Пользователя
+          для синхронизации между устройствами. Перед оплатой необходимо войти в аккаунт.
+        </li>
+        <li>
+          <strong>Оплата через ЮKassa:</strong> приём платежей осуществляется через платёжный сервис
+          <strong>ЮKassa</strong> (банковские карты, СБП и иные доступные на платёжной форме способы).
+        </li>
+        <li>
+          <strong>Без скрытых списаний:</strong> оплата носит разовый характер на выбранный период (30 дней,
+          365 дней или бессрочно); автоматическое рекуррентное списание средств не подключается.
+        </li>
+        <li>
+          <strong>Момент активации:</strong> доступ открывается автоматически сразу после получения подтверждения
+          успешной оплаты от сервера ЮKassa (обычно в течение нескольких секунд). Если статус не обновился
+          мгновенно, нажмите кнопку «Проверить оплату / Обновить статус» в окне Kairo Pro.
+        </li>
+        <li>
+          <strong>Чек самозанятого:</strong> учёт расчётов и формирование чеков производятся Исполнителем
+          в соответствии с ФЗ № 422-ФЗ (НПД). При необходимости электронный чек может быть дополнительно
+          направлен по запросу на почту поддержки.
+        </li>
+      </ul>
+
+      <h2>5. Возврат средств и урегулирование вопросов</h2>
+      <p>
+        Услуга по предоставлению доступа к цифровому контенту и программным функциям считается оказанной надлежащим
+        образом в момент активации статуса Kairo Pro для аккаунта Пользователя.
+      </p>
+      <p>
+        Если оплата была списана, но доступ не активировался по технической причине, либо платёж прошёл дважды
+        по ошибке, Пользователь вправе обратиться в службу поддержки в течение 14 календарных дней с даты оплаты —
+        Исполнитель оперативно активирует доступ или оформит возврат средств через ЮKassa.
+      </p>
+
+      <div class="callout">
+        <strong>Контакты Исполнителя и службы поддержки:</strong><br />
+        <a class="contact-chip" href="mailto:sernagaew05@gmail.com">sernagaew05@gmail.com</a>
+        <a class="contact-chip" href="https://t.me/kairo_planner" target="_blank" rel="noopener noreferrer">Telegram: @kairo_planner</a>
+      </div>
+
+      <div class="doc-links">
+        <a href="./support.html">Служба поддержки Kairo</a>
+        <a href="./privacy.html">Политика конфиденциальности</a>
+      </div>
+
+      <div class="footer-note">
+        © Kairo — задачи, календарь. Акцепт оферты происходит в момент нажатия кнопки оплаты тарифа.
+      </div>
+    </article>
+  </main>
+</body>
+</html>

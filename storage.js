@@ -1547,6 +1547,21 @@
     }
   }
 
+  const DEFAULT_YOOKASSA_RETURN_URL = 'https://kairo-app.kairo-sup.workers.dev/';
+
+  function resolveYooKassaReturnUrl(returnUrl) {
+    const raw = typeof returnUrl === 'string' && returnUrl.trim()
+      ? returnUrl.trim()
+      : (global.location && typeof global.location.origin === 'string' ? global.location.origin.trim() : '');
+    if (!/^https:\/\//i.test(raw)) {
+      return DEFAULT_YOOKASSA_RETURN_URL;
+    }
+    if (/^https:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|(?:[^/?#]+\.)?local|(?:[^/?#]+\.)?netlify\.app)(:\d+)?(\/|$|\?|#)/i.test(raw)) {
+      return DEFAULT_YOOKASSA_RETURN_URL;
+    }
+    return raw;
+  }
+
   function evaluateSubscriptionActive(row, nowMs) {
     if (!row || typeof row !== 'object') return false;
     if (row.is_pro !== true) return false;
@@ -2001,6 +2016,10 @@
       return cloud.subscription;
     },
 
+    resolveYooKassaReturnUrl(returnUrl) {
+      return resolveYooKassaReturnUrl(returnUrl);
+    },
+
     async createYooKassaCheckout(plan, returnUrl) {
       const normalizedPlan = String(plan || '').trim().toLowerCase();
       if (!VALID_CHECKOUT_PLANS.includes(normalizedPlan)) {
@@ -2033,19 +2052,7 @@
         };
       }
 
-      const DEFAULT_RETURN_URL = 'https://kairo-app.kairo-sup.workers.dev/';
-      const rawReturn = typeof returnUrl === 'string' && returnUrl.trim()
-        ? returnUrl.trim()
-        : (global.location && typeof global.location.origin === 'string' ? global.location.origin : '');
-      const isCapacitorNative = Boolean(
-        global.Capacitor &&
-        typeof global.Capacitor.isNativePlatform === 'function' &&
-        global.Capacitor.isNativePlatform()
-      );
-      const isLocalOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(rawReturn);
-      const resolvedReturnUrl = (/^https?:\/\//i.test(rawReturn) && !(isCapacitorNative && isLocalOrigin))
-        ? rawReturn
-        : DEFAULT_RETURN_URL;
+      const resolvedReturnUrl = resolveYooKassaReturnUrl(returnUrl);
 
       try {
         const res = await cloud.client.functions.invoke(YOOKASSA_FUNCTION_NAME, {
